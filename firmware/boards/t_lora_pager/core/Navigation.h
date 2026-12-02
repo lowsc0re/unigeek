@@ -6,6 +6,7 @@
 
 #include "core/INavigation.h"
 #include "core/IKeyboard.h"
+#include "core/DebouncedButton.h"
 #include "pins_arduino.h"
 #include <RotaryEncoder.h>
 
@@ -22,7 +23,6 @@ public:
   void update() override;
 
 private:
-  static constexpr unsigned long BTN_DEBOUNCE_MS = 150;
   static constexpr int           SCROLL_THRESH   = 2;
 
   RotaryEncoder* _encoder        = nullptr;
@@ -30,8 +30,6 @@ private:
   int            _lastPos        = 0;
   int            _posDiff        = 0;
 
-  // Button debounce
-  bool          _btnRaw          = false;
-  bool          _btnStable       = false;
-  unsigned long _btnChangedAt    = 0;
+  // Encoder push, asymmetric debounce (short taps register)
+  DebouncedButton _btn;
 };

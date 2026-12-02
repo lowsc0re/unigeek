@@ -11,7 +11,7 @@ void IRAM_ATTR checkPosition() {
 }
 
 void NavigationImpl::begin() {
-  pinMode(ROTARY_C, INPUT_PULLUP);
+  _btn.begin(ROTARY_C, "SELECT");
 
   _encoder    = new RotaryEncoder(ROTARY_A, ROTARY_B, RotaryEncoder::LatchMode::FOUR3);
   _encoderPtr = _encoder;
@@ -36,19 +36,11 @@ void NavigationImpl::update() {
     _lastPos  = newPos;
   }
 
-  // ── Button debounce ────────────────────────────────────────────────────────
-  bool rawBtn = (digitalRead(ROTARY_C) == LOW);
-  unsigned long now = millis();
-  if (rawBtn != _btnRaw) {
-    _btnRaw       = rawBtn;
-    _btnChangedAt = now;
-  }
-  if (now - _btnChangedAt >= BTN_DEBOUNCE_MS) {
-    _btnStable = _btnRaw;
-  }
+  // ── Button (active LOW, see core/DebouncedButton.h) ───────────────────────
+  bool btnDown = _btn.update(millis());
 
   // ── Direction ──────────────────────────────────────────────────────────────
-  if (_btnStable) {
+  if (btnDown) {
     updateState(DIR_PRESS);
   } else if (_posDiff <= -SCROLL_THRESH) {
     updateState(DIR_UP);
